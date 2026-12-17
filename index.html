@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1626" />
+  <meta name="description" content="Trash Tabs — a totally accurate 3D raccoon auto-battler. Deploy a wobbly crew, hit start, watch physics do the rest." />
+  <title>Trash Tabs — Totally Accurate Raccoon Battles</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D raccoon battlefield"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- ============================== HUD ============================== -->
+    <div id="hud" class="hidden">
+      <div id="hud-top">
+        <div class="team-panel blue" id="team-blue">
+          <div class="team-badge"><img id="team-blue-img" alt="" draggable="false" /></div>
+          <div class="team-main">
+            <div class="team-line">
+              <span class="team-name">Blue Bandits</span>
+              <span class="team-count"><b id="blue-alive">0</b> <small>left</small></span>
+            </div>
+            <div class="team-bar"><i id="blue-bar"></i></div>
+          </div>
+        </div>
+
+        <div class="top-center">
+          <div class="stage-pill">
+            <span id="phase-badge" class="phase-badge">DEPLOY</span>
+            <span class="pill-dot">•</span>
+            <span id="stage-title">Backyard Bust-up</span>
+          </div>
+          <div class="top-controls">
+            <button id="btn-pause" class="ctrl-btn" data-action="pause" data-sound="none" aria-label="Pause battle" title="Pause (Esc)"></button>
+            <button id="btn-speed" class="ctrl-btn ctrl-speed" data-action="speed" data-sound="none" aria-label="Toggle battle speed" title="Battle speed">1×</button>
+            <button id="btn-sound-hud" class="ctrl-btn" data-action="sound" data-sound="none" aria-label="Toggle sound" title="Sound"></button>
+            <button id="btn-leave" class="ctrl-btn ctrl-leave" data-action="leave" aria-label="Menu" title="Leave / pause menu">MENU</button>
+          </div>
+        </div>
+
+        <div class="team-panel red" id="team-red">
+          <div class="team-badge"><img id="team-red-img" alt="" draggable="false" /></div>
+          <div class="team-main">
+            <div class="team-line">
+              <span class="team-name">Red Rivals</span>
+              <span class="team-count"><b id="red-alive">0</b> <small>left</small></span>
+            </div>
+            <div class="team-bar"><i id="red-bar"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="banner" class="hidden" aria-live="polite"></div>
+      <div id="hint" class="hidden"></div>
+
+      <div id="selection-bar" class="hidden">
+        <span id="sel-dot" class="dot"></span>
+        <span id="sel-text">Selected</span>
+        <button class="btn btn-small btn-danger" id="btn-sell" data-action="sell-selected" data-sound="none">Sell $50</button>
+        <button class="icon-x" data-action="cancel-selected" data-sound="none" aria-label="Cancel selection">✕</button>
+      </div>
+
+      <div id="unit-tip" class="hidden" role="tooltip"></div>
+
+      <div id="unit-layer" aria-hidden="true"></div>
+
+      <div id="shop" class="hidden">
+        <div class="shop-main">
+          <div class="budget-box" id="budget-box">
+            <span class="budget-label" id="budget-label">WAR CHEST</span>
+            <strong id="budget-amount">$150</strong>
+            <span class="budget-sub" id="budget-sub">budget left</span>
+          </div>
+          <div id="cards" class="cards" role="listbox" aria-label="Raccoon classes"></div>
+          <div class="shop-side">
+            <button class="btn btn-small btn-ghost-cream" id="btn-autofill" data-action="autofill" data-sound="none" title="Fill with a balanced army">Auto-fill</button>
+            <button class="btn btn-small btn-ghost-cream" id="btn-clear" data-action="clear" data-sound="none" title="Remove deployed raccoons">Clear</button>
+          </div>
+          <button class="btn btn-primary btn-start" id="btn-start" data-action="start-battle" data-sound="none">
+            <span class="start-main">START BATTLE</span>
+            <span class="start-sub" id="start-sub">Deploy someone first</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== LOADING ============================== -->
+    <section id="screen-loading" class="screen loading">
+      <div class="loading-inner">
+        <div class="logo logo-center">
+          <div class="logo-kicker">TOTALLY ACCURATE</div>
+          <div class="logo-word"><span class="logo-trash">TRASH</span><span class="logo-tabs">TABS</span></div>
+          <div class="logo-sub">RACCOON BATTLES</div>
+        </div>
+        <div class="load-row">
+          <div class="load-track"><i id="loading-bar"></i></div>
+          <span id="loading-label">Waking the raccoons…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== MAIN MENU ============================== -->
+    <section id="screen-menu" class="screen menu hidden">
+      <div class="menu-shade" aria-hidden="true"></div>
+      <div class="menu-content">
+        <div class="logo">
+          <div class="logo-kicker">TOTALLY ACCURATE</div>
+          <div class="logo-word"><span class="logo-trash">TRASH</span><span class="logo-tabs">TABS</span></div>
+          <div class="logo-sub">RACCOON BATTLES</div>
+        </div>
+        <p class="menu-tagline">Deploy a wobbly crew of raccoons. Hit start. Watch physics ruin their day.</p>
+        <nav class="menu-buttons" aria-label="Main menu">
+          <button class="btn btn-primary btn-xl" data-action="menu-campaign">
+            <span class="btn-kicker">THE TRASH TRAIL</span>
+            <span class="btn-label">CAMPAIGN</span>
+          </button>
+          <button class="btn btn-cream btn-xl" data-action="menu-sandbox">
+            <span class="btn-kicker">UNLIMITED BUDGET</span>
+            <span class="btn-label">SANDBOX</span>
+          </button>
+          <button class="btn btn-ghost" data-action="menu-help">How to Play</button>
+        </nav>
+        <p class="menu-note">6 stages · 6 raccoon classes · 100% ragdoll chaos</p>
+      </div>
+      <div class="menu-corner">
+        <button id="menu-sound" class="icon-pill" data-action="menu-sound" aria-label="Toggle sound"></button>
+      </div>
+      <div class="menu-credit">Raccoon model by Quaternius · CC0 · Built with Three.js</div>
+    </section>
+
+    <!-- ============================== CAMPAIGN ============================== -->
+    <section id="screen-campaign" class="screen campaign hidden">
+      <div class="campaign-panel">
+        <header class="campaign-head">
+          <button class="btn btn-ghost btn-sm" data-action="campaign-back">← Back</button>
+          <div class="campaign-title">
+            <div class="kicker">CAMPAIGN</div>
+            <h2>The Trash Trail</h2>
+            <p>Six scraps stand between you and the crown of the dump.</p>
+          </div>
+          <div class="campaign-progress">
+            <span id="campaign-progress-text">0 / 6 cleared</span>
+            <div class="progress-track"><i id="campaign-progress-bar"></i></div>
+          </div>
+        </header>
+        <div id="stage-grid" class="stage-grid"></div>
+        <footer class="campaign-foot">
+          <span><i class="dot blue"></i> Your Bandits</span>
+          <span><i class="dot red"></i> Rival crew</span>
+          <span>Clear each stage to unlock the next one and a new raccoon class.</span>
+        </footer>
+      </div>
+    </section>
+
+    <div id="modal-root" class="hidden"></div>
+    <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+    <noscript><div class="noscript">Trash Tabs needs JavaScript and WebGL to run.</div></noscript>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 A TABS-style 3D battle sim where every unit is a wobbly raccoon. Built with Three.js, Vite, and a CC0 rigged raccoon model by Quaternius.
 
-**Play online:** https://wytamma.github.io/trash-tabs/
+**Play online:** https://blog.wytamma.com/trash-tabs/ (GitHub Pages; the `wytamma.github.io/trash-tabs/` URL redirects here)
 
 ## Run
 
